@@ -132,9 +132,16 @@ Al arrancar guarda el diagrama en `grafos/diagramas/v4.mmd`. Tiene los mismos co
 ```
 [hilo-1] Tú: ¿Mi pedido EH-1003 es para un concierto en Madrid? Si es así, dime otros conciertos en Madrid ese mes. Mi email es ana.gomez@example.com
   ↳ consultar_pedido({"id_pedido": "EH-1003", "email": "ana.gomez@example.com"})
+  ↳ buscar_eventos({"ciudad": "Madrid", "categoria": "concierto", "mes": null})
   ↳ buscar_eventos({"ciudad": "Madrid", "categoria": "concierto", "mes": "2026-12"})
-Asistente: Sí, tu pedido es para Rock en la Gran Vía (11 de diciembre)...
+Asistente: Sí. El pedido EH-1003 corresponde a **Rock en la Gran Vía**, un concierto en Madrid el **11 de diciembre de 2026**.
+
+Otros conciertos en Madrid ese mes:
+- **Coros de Navidad en el Retiro** — 19 de diciembre, **25 €**; 80 entradas disponibles.
+- **Sinfonía de Invierno** — 27 de diciembre, **55 €**; agotado.
 ```
+
+(Salida real con `gpt-4.1-mini`; el texto exacto cambia entre ejecuciones.)
 
 Qué probar:
 
@@ -144,10 +151,10 @@ Qué probar:
 | La misma pregunta **sin** email | No llama a ninguna herramienta y **pide el email**. Al dárselo («ana.gomez@example.com») encadena las herramientas |
 | EH-1003 con un email incorrecto | Mensaje genérico: no revela si el pedido existe |
 | ¿Qué conciertos hay en Madrid en enero de 2027? | `buscar_eventos(ciudad="Madrid", categoria="concierto", mes="2027-01")` → solo EV016 |
-| ¿Cuál de esos es el más barato? (después de una búsqueda) | Usa la memoria del hilo para entender «esos» |
+| ¿Qué conciertos hay en Valencia? → ¿Cuál de esos es el más barato? | Usa la memoria del hilo para entender que «esos» son los conciertos de Valencia → Jazz al Atardecer, 22,50 €. Suele volver a llamar a `buscar_eventos` para tener datos actualizados, como pide el prompt |
 | `/historial` | `get_state` con los `tool_calls`, los `ToolMessage` y el contador `pasos` del último turno |
 
-A veces el modelo hace una búsqueda más (3 herramientas en vez de 2). `consultar_pedido` devuelve el `id_evento` pero no la fecha, así que primero busca el evento para saber el mes y después filtra por él. Las dos formas son correctas.
+Normalmente el modelo encadena **3 llamadas**, como en el ejemplo. `consultar_pedido` devuelve el `id_evento` pero no la fecha, así que primero busca los conciertos de Madrid para saber de qué mes es EV013 y después filtra por `mes="2026-12"`. Cumple el requisito de encadenar al menos dos herramientas en una misma respuesta. La respuesta es la misma si hace 2 llamadas.
 
 **Límite de pasos.** Con un modelo real es difícil provocar un bucle infinito, por eso el límite se prueba con un test (ver abajo). `MAX_PASOS = 5` rondas de herramientas por turno. Si el modelo pide una sexta, el nodo `limite` responde a las llamadas pendientes con «no ejecutada» y termina con un mensaje amable que remite a soporte.
 
