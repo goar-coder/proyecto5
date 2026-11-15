@@ -71,7 +71,7 @@ El asistente también está rehecho como grafo de LangGraph, en cuatro versiones
 | 3 | `python -m grafos.v3_memoria --demo` | Checkpointer `InMemorySaver`, `thread_id` y `get_state` |
 | 4 | `python -m grafos.v4_herramientas` | Nodo de herramientas a mano, bucle chatbot ↔ herramientas y límite de pasos |
 
-- Diagramas: `python scripts/generar_diagramas.py` (sin API key).
+- Diagramas: `python scripts/generar_diagramas.py` (sin API key). Genera `grafos/diagramas/v1.png` y `v4.png`, más su fuente `.mmd`.
 - Prueba de entrega: `python scripts/demo_grafos.py` (genera `docs/entrega_langgraph.md`).
 
 Detalles en [docs/langgraph_pruebas.md](docs/langgraph_pruebas.md), [docs/cambios_codigo.md](docs/cambios_codigo.md) y [docs/cambios_datos.md](docs/cambios_datos.md).
@@ -82,15 +82,29 @@ Todo lo que pide la entrega está reunido en **[docs/entrega_langgraph.md](docs/
 
 | Se pide | Dónde está | Qué muestra |
 |---|---|---|
-| **Diagrama de la versión 1** | [entrega § Versión 1](docs/entrega_langgraph.md#versión-1--grafo-simple) · fuente [grafos/diagramas/v1.mmd](grafos/diagramas/v1.mmd) | `START → clasificar`, arista condicional con las ramas `eventos`, `pedido`, `politicas` y `otro` hacia los nodos de respuesta fija, y de ahí a `END` |
-| **Diagrama de la versión 4** | [entrega § Versión 4](docs/entrega_langgraph.md#versión-4--herramientas) · fuente [grafos/diagramas/v4.mmd](grafos/diagramas/v4.mmd) | `START → chatbot`, arista condicional `usar_herramientas` / `limite_alcanzado` / `fin`, bucle `herramientas → chatbot` y `limite → END` |
+| **Diagrama de la versión 1** | Imagen [grafos/diagramas/v1.png](grafos/diagramas/v1.png) (más abajo) · [entrega § Versión 1](docs/entrega_langgraph.md#versión-1--grafo-simple) · fuente [v1.mmd](grafos/diagramas/v1.mmd) | `START → clasificar`, arista condicional con las ramas `eventos`, `pedido`, `politicas` y `otro` hacia los nodos de respuesta fija, y de ahí a `END` |
+| **Diagrama de la versión 4** | Imagen [grafos/diagramas/v4.png](grafos/diagramas/v4.png) (más abajo) · [entrega § Versión 4](docs/entrega_langgraph.md#versión-4--herramientas) · fuente [v4.mmd](grafos/diagramas/v4.mmd) | `START → chatbot`, arista condicional `usar_herramientas` / `limite_alcanzado` / `fin`, bucle `herramientas → chatbot` y `limite → END` |
 | **Conversación de la v4 encadenando dos herramientas en una misma respuesta** | [entrega § Conversación A](docs/entrega_langgraph.md#conversación-a-pregunta-del-enunciado-con-email) (y [Conversación B](docs/entrega_langgraph.md#conversación-b-sin-email-el-agente-lo-pide-antes-de-seguir), sin email) | A la pregunta «¿Mi pedido EH-1003 es para un concierto en Madrid? Si es así, dime otros conciertos en Madrid ese mes», el agente llama a `consultar_pedido` → `buscar_eventos` → `buscar_eventos(mes="2026-12")` antes de responder: es Rock en la Gran Vía (11-12-2026), y los otros del mes son Coros de Navidad en el Retiro y Sinfonía de Invierno (agotado) |
 | **Salida de `get_state` de un hilo con 4 mensajes o más** | [entrega § get_state hilo-1 (v3)](docs/entrega_langgraph.md#get_state-del-hilo-1) · [entrega § get_state conv-a (v4)](docs/entrega_langgraph.md#get_state-del-hilo-conv-a) | v3: 4 mensajes (`human`, `ai`, `human`, `ai`), `next=()` y `checkpoint_id`. v4: 12 mensajes con los `tool_calls`, los `ToolMessage` y el contador `pasos` |
+
+#### Diagramas (imágenes)
+
+Las imágenes están guardadas en [grafos/diagramas/](grafos/diagramas/), junto a su fuente Mermaid (`.mmd`).
+
+**Versión 1 — grafo simple** ([v1.png](grafos/diagramas/v1.png) · [v1.mmd](grafos/diagramas/v1.mmd))
+
+![Diagrama de la versión 1](grafos/diagramas/v1.png)
+
+**Versión 4 — herramientas** ([v4.png](grafos/diagramas/v4.png) · [v4.mmd](grafos/diagramas/v4.mmd))
+
+![Diagrama de la versión 4](grafos/diagramas/v4.png)
+
+Las líneas discontinuas son aristas condicionales y las continuas, aristas fijas. En la v4 se ve el bucle `herramientas → chatbot` y la salida por `limite` cuando se alcanza `MAX_PASOS`.
 
 Cómo regenerar cada prueba por separado:
 
 ```bash
-python scripts/generar_diagramas.py      # diagramas v1 y v4 (sin API key ni internet)
+python scripts/generar_diagramas.py      # diagramas v1 y v4: .mmd (sin red) y .png (usa mermaid.ink, necesita internet)
 python scripts/demo_grafos.py            # documento de entrega completo (necesita OPENAI_API_KEY)
 python -m grafos.v3_memoria --demo       # hilos aislados + get_state en la terminal
 python -m grafos.v4_herramientas         # conversación interactiva; /historial muestra get_state

@@ -166,9 +166,20 @@ Normalmente el modelo encadena **3 llamadas**, como en el ejemplo. `consultar_pe
 python scripts/generar_diagramas.py
 ```
 
-Escribe [grafos/diagramas/v1.mmd](../grafos/diagramas/v1.mmd) y [grafos/diagramas/v4.mmd](../grafos/diagramas/v4.mmd) con `get_graph().draw_mermaid()`. No necesita clave ni internet: la v4 se construye con un modelo falso, porque la forma del grafo no depende del LLM.
+Escribe dos ficheros por versión en [grafos/diagramas/](../grafos/diagramas/):
 
-Para verlos: pega el contenido en <https://mermaid.live>, ábrelos en VS Code con una extensión de Mermaid, o mira [entrega_langgraph.md](entrega_langgraph.md), donde aparecen como bloques `mermaid` (GitHub los dibuja).
+| Fichero | Cómo se genera | Necesita |
+|---|---|---|
+| [v1.mmd](../grafos/diagramas/v1.mmd), [v4.mmd](../grafos/diagramas/v4.mmd) | `get_graph().draw_mermaid()` (texto Mermaid) | nada |
+| [v1.png](../grafos/diagramas/v1.png), [v4.png](../grafos/diagramas/v4.png) | `get_graph().draw_mermaid_png()` (imagen) | internet: renderiza con el servicio mermaid.ink |
+
+No necesita clave de OpenAI: la v4 se construye con un modelo falso, porque la forma del grafo no depende del LLM. Sin conexión, el script avisa y genera solo los `.mmd`; con `--sin-png` se omiten las imágenes a propósito.
+
+![Diagrama v1](../grafos/diagramas/v1.png)
+
+![Diagrama v4](../grafos/diagramas/v4.png)
+
+Para ver los `.mmd`: pega el contenido en <https://mermaid.live>, ábrelos en VS Code con una extensión de Mermaid, o mira [entrega_langgraph.md](entrega_langgraph.md), donde aparecen como bloques `mermaid` (GitHub los dibuja).
 
 ## Demo de entrega
 
